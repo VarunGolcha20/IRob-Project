@@ -6,22 +6,24 @@
   - `python scripts/p6_adapt.py --stage check|collect|train|eval|report` runs the changed-plant experiment.
 - **Outputs:** `results/p5_pid*.{json,csv,log}`, `results/p6_*.{json,log}`, `weights/p6_*/`, `data/p6_*/`, `figures/p6_adapt.*`.
 - **Tests:** `pytest -q tests/test_pid.py`.
-- **Status:** the MLP rows of §3 are **pending** (its evaluation is still running); every other number below is final and comes from the results files named under each table.
+- **Status:** final. Every number below comes from the results files named under each table.
+- **Demo:** `python scripts/demo.py --part swingup --plant long3 --model delan --table --seed 0 --video out.mp4` renders the ×3-pole swing-up with the re-learned DeLaN (`figures/p6_long3_delan_seed0.mp4`, identical to the evaluated episode: balanced at 4.48 s, max |x| 1.51 m).
 
 ## 1. Summary
 
 | | standard cart-pole | pole ×2 longer | pole ×3 longer |
 |---|---|---|---|
-| PID, gains frozen | 20/20, 1.56 s | **0/10** | **0/10** |
-| MPPI + exact equations of the *standard* plant | 20/20, 1.66 s | **0/10** | **0/10** |
-| MPPI + exact equations of the *changed* plant | — | 10/10, 2.39 s | 10/10, 4.35 s |
+| PID, gains frozen | 20/20, 1.56 s | **0/20** | **0/20** |
+| MPPI + exact equations of the *standard* plant | 20/20, 1.66 s | **0/20** | **0/20** |
+| MPPI + exact equations of the *changed* plant | — | 20/20, 2.40 s | 20/20, 4.35 s |
 | MPPI + DeLaN re-learned from 20 random episodes | — | **20/20, 2.32 s** | **20/20, 4.40 s** |
-| MPPI + MLP re-learned from the same data | — | pending | pending |
+| MPPI + MLP re-learned from the same data | — | 0/20 | 9/20, 6.82 s |
 
 Entries are swing-up successes in MuJoCo (balanced for 2 s within 10 s, rail never hit) and the median time to balance.
 
 - **On the standard cart-pole a tuned PID is as good as any model-based controller.** Swing-up is a solved task for a hand-tuned controller. The point of a learned model is not to beat it there.
 - **When the cart-pole changes, the frozen gains fail, and so does a model with the old physics.** A DeLaN re-learned from 200 s of random pushing on the new plant restores control, as well as knowing the new plant's exact equations does.
+- **The physics structure is what makes the re-learned model work.** An MLP of the same size, trained on the same data with the same budget, mostly fails: 0/20 and 9/20.
 - **The fair way to state it:** the PID could be re-tuned for the new plant too. Tuning it for the standard plant took up to ~237 h of simulated trial and error on the plant itself (§2.3). DeLaN needed 200 s of data that any random input produces.
 
 ## 2. The PID baseline
@@ -130,16 +132,18 @@ Only the model inside MPPI differs. MPPI's LQR hand-over gain is computed from e
 
 ### 3.2 Results
 
-MuJoCo, env seeds 0–19 (the PID and analytical rows have seeds 0–9 so far; seeds 10–19 run with the MLP). Wilson 95 % intervals in brackets.
+MuJoCo, env seeds 0–19 for every controller. Wilson 95 % intervals in brackets. "Ever balanced" counts episodes that reached the balance criterion (held 2 s) at some point, whether or not the rail was hit.
 
 | controller | pole ×2 | pole ×3 |
 |---|---|---|
-| PID, frozen gains | 0/10 [0.00, 0.28], rail hit 10/10 | 0/10 [0.00, 0.28], rail hit 10/10 |
+| PID, frozen gains | 0/20 [0.00, 0.16]; ever balanced 0; rail hit 20/20 | 0/20 [0.00, 0.16]; ever balanced 0; rail hit 20/20 |
 | PID balance loop alone (60 near-upright starts, 8 s) | held 30/60 | held **0/60** |
-| MPPI + standard-plant equations | 0/10 [0.00, 0.28] | 0/10 [0.00, 0.28] |
-| MPPI + exact changed-plant equations | 10/10 [0.72, 1.00], 2.39 s | 10/10 [0.72, 1.00], 4.35 s |
+| MPPI + standard-plant equations | 0/20 [0.00, 0.16]; ever balanced 0 | 0/20 [0.00, 0.16]; ever balanced 0 |
+| MPPI + exact changed-plant equations | 20/20 [0.84, 1.00], 2.40 s | 20/20 [0.84, 1.00], 4.35 s |
 | **MPPI + re-learned DeLaN** | **20/20 [0.84, 1.00], 2.32 s, no rail hit** | **20/20 [0.84, 1.00], 4.40 s, no rail hit** |
-| MPPI + re-learned MLP | pending | pending |
+| MPPI + re-learned MLP | 0/20 [0.00, 0.16]; ever balanced 8/20; rail hit 20/20 | 9/20 [0.26, 0.66], 6.82 s; ever balanced 17/20; rail hit 11/20 |
+
+Mean max |x| (rail at 1.8 m): DeLaN 1.49 / 1.50 m, exact new equations 1.32 / 1.50 m, MLP 1.84 / 1.74 m (×2 / ×3).
 
 *Source: `results/p6_adapt.json`; episode files in `results/p6_runs/` (not tracked). Figure: `figures/p6_adapt.*`.*
 
@@ -147,6 +151,8 @@ MuJoCo, env seeds 0–19 (the PID and analytical rows have seeds 0–9 so far; s
 - **The frozen Kp, Ki, Kd no longer stabilise the plant.** With the balance loop alone, started near upright, they hold 30/60 starts on the ×2 pole and none on the ×3 pole. The full controller fails every episode and hits the rail every time.
 - **The old physics fails in the same way.** MPPI with the standard plant's exact equations (the model-based analogue of frozen gains) also fails every episode. So the improvement is not "MPPI vs PID": it is the model being re-learned.
 - **Re-learned DeLaN matches perfect knowledge.** From 200 s of random pushing that never lifts the pole above horizontal, DeLaN gives 20/20 swing-ups on both plants. Its times to balance are within 0.1 s of the exact new equations.
+- **The re-learned MLP mostly fails, and the way it fails is informative.** It often gets the pole up (ever balanced 8/20 and 17/20), but late (6.8 s against 4.4 s for DeLaN on ×3) and with the cart drifting into the rail. That fits what Phase 4 found on the standard plant: the MLP is accurate near its data and degrades away from it, here near upright, which the random-pushing data never reaches. DeLaN's M(θ) and V(θ), fitted near hanging, extend to upright through the Euler–Lagrange structure.
+- **The MLP did better on the ×3 pole than on the ×2 pole.** This was not investigated. Each learned row uses one trained model (the best validation seed of three), so seed-to-seed spread of the closed loop is not measured.
 
 ### 3.3 DeLaN in the planner: full network vs lookup table
 
@@ -167,4 +173,4 @@ The full-network runs were stopped after those 28 seeds to save time. This speed
 - **The PID swing-up was tuned for speed, which makes it brittle.** On the standard plant it lands the pole exactly in the catch box. Halving the pole or cart mass already makes the full swing-up miss, while the balance PID still holds 60/60 starts (probe in the session log, not a results file). The changed plants in §3 were therefore chosen where **the balance loop itself** fails, so the conclusion does not rest on the brittle swing-up.
 - **Re-tuning the PID** for each new plant would very likely restore it. The comparison is "frozen gains vs. re-learned model", and its cost side is the plant interaction in §2.3.
 - **Only one kind of change** (a longer pole) and two sizes were tested, in simulation. Other changes (cart mass, motor strength) were only probed.
-- **Some rows are incomplete:** the PID and analytical rows have 10 seeds so far, and the MLP rows are pending.
+- **One trained model per learned row** (the best validation seed of three). The closed-loop spread across training seeds is not measured, which matters most for the MLP (§3.2).

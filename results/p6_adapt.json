@@ -67,40 +67,40 @@
   },
   "summary": {
     "long2/pid": {
-      "n_runs": 10,
+      "n_runs": 20,
       "n_success": 0,
       "wilson95": [
         0.0,
-        0.2775401687666166
+        0.16113012549493322
       ],
       "median_ttb_s": null,
-      "rail_hits": 10,
+      "rail_hits": 20,
       "ever_balanced": 0,
-      "mean_ms_per_step": 0.0013122457999543257
+      "mean_ms_per_step": 0.0012529744928315267
     },
     "long2/stale": {
-      "n_runs": 10,
+      "n_runs": 20,
       "n_success": 0,
       "wilson95": [
         0.0,
-        0.2775401687666166
+        0.16113012549493322
       ],
       "median_ttb_s": null,
       "rail_hits": 0,
       "ever_balanced": 0,
-      "mean_ms_per_step": 23.084526421200337
+      "mean_ms_per_step": 23.43253712320432
     },
     "long2/true": {
-      "n_runs": 10,
-      "n_success": 10,
+      "n_runs": 20,
+      "n_success": 20,
       "wilson95": [
-        0.7224598312333834,
+        0.8388698745050667,
         1.0
       ],
-      "median_ttb_s": 2.394999999999993,
+      "median_ttb_s": 2.399999999999993,
       "rail_hits": 0,
-      "ever_balanced": 10,
-      "mean_ms_per_step": 4.720357701599875
+      "ever_balanced": 20,
+      "mean_ms_per_step": 4.924588042101758
     },
     "long2/delan_table": {
       "n_runs": 20,
@@ -114,41 +114,53 @@
       "ever_balanced": 20,
       "mean_ms_per_step": 4.330610875901061
     },
-    "long3/pid": {
-      "n_runs": 10,
+    "long2/mlp": {
+      "n_runs": 20,
       "n_success": 0,
       "wilson95": [
         0.0,
-        0.2775401687666166
+        0.16113012549493322
       ],
       "median_ttb_s": null,
-      "rail_hits": 10,
+      "rail_hits": 20,
+      "ever_balanced": 8,
+      "mean_ms_per_step": 446.5671347915939
+    },
+    "long3/pid": {
+      "n_runs": 20,
+      "n_success": 0,
+      "wilson95": [
+        0.0,
+        0.16113012549493322
+      ],
+      "median_ttb_s": null,
+      "rail_hits": 20,
       "ever_balanced": 0,
-      "mean_ms_per_step": 0.0012183267001546483
+      "mean_ms_per_step": 0.0012068504528770063
     },
     "long3/stale": {
-      "n_runs": 10,
+      "n_runs": 20,
       "n_success": 0,
       "wilson95": [
         0.0,
-        0.2775401687666166
+        0.16113012549493322
       ],
       "median_ttb_s": null,
       "rail_hits": 0,
       "ever_balanced": 0,
-      "mean_ms_per_step": 22.615895604000606
+      "mean_ms_per_step": 22.909076113403803
     },
     "long3/true": {
-      "n_runs": 10,
-      "n_success": 10,
+      "n_runs": 20,
+      "n_success": 20,
       "wilson95": [
-        0.7224598312333834,
+        0.8388698745050667,
         1.0
       ],
-      "median_ttb_s": 4.354999999999952,
+      "median_ttb_s": 4.349999999999952,
       "rail_hits": 0,
-      "ever_balanced": 10,
-      "mean_ms_per_step": 9.18367982230033
+      "ever_balanced": 20,
+      "mean_ms_per_step": 9.537626463746184
     },
     "long3/delan_table": {
       "n_runs": 20,
@@ -161,6 +173,18 @@
       "rail_hits": 0,
       "ever_balanced": 20,
       "mean_ms_per_step": 8.465296785698706
+    },
+    "long3/mlp": {
+      "n_runs": 20,
+      "n_success": 9,
+      "wilson95": [
+        0.25819502085709295,
+        0.6579179916924003
+      ],
+      "median_ttb_s": 6.819999999999899,
+      "rail_hits": 11,
+      "ever_balanced": 17,
+      "mean_ms_per_step": 412.0275315174952
     }
   },
   "training": [

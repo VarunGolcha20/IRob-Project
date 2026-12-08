@@ -12,6 +12,13 @@
     --viewer opens the interactive dm_control viewer; --video out.mp4 renders a video;
     with neither, it runs headless and prints the score.
 
+--plant long2 | long3   (swingup) run on the changed cart-pole of scripts/p6_adapt.py (pole 2x / 3x
+    longer). The learned models are then the ones re-learned on that plant (p6, best validation
+    seed), and `analytical` means the exact equations of the changed plant. The drawn pole is
+    lengthened to match (its collisions are switched off: in the experiment the pole never touches
+    anything) and the fixed camera moves back.
+--table   (swingup, delan) plan through the lookup-table DeLaN (PR #2 ThetaTable, ~70x faster,
+    identical closed-loop results in scripts/p6_adapt.py); use it with --viewer.
 --model analytical | mlp | delan   (learned models: best-validation seed of regime --regime, N = 20)
 --save PATH   (rollout) write a .gif / .mp4 instead of opening a window.
 If no window can open (headless machine) the rollout is saved to figures/demo_rollout.gif.
@@ -140,19 +147,56 @@ def part_rollout(args):
 
 
 # --------------------------------------------------------------------------------------
-def part_swingup(args):
-    from cartpole.closedloop import run_swingup
+def show_plant(physics, pole_l: float):
+    """Draw the changed pole at its real length and move the fixed camera back (display only)."""
+    m = physics.model
+    g = m.name2id("pole_1", "geom")
+    m.geom_size[g, 1] *= pole_l
+    m.geom_pos[g] *= pole_l
+    m.geom_contype[g] = m.geom_conaffinity[g] = 0
+    cam = m.name2id("fixed", "camera")
+    m.cam_pos[cam, 1] = -max(4.0, (pole_l + 0.4) / np.tan(np.radians(m.cam_fovy[cam] / 2)))
+
+
+def build_controller(args, p, cfg):
+    """MPPI controller for --model, on the standard plant or on --plant (p6 models)."""
     from cartpole.mppi import MPPIController
+    if not args.plant:
+        return MPPIController(load_any(resolve_model(args)), p, cfg, args.seed)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import p6_adapt as p6
+    if args.model == "analytical":
+        from cartpole.analytical import AnalyticalModel
+        pt = p6.plant_params(args.plant)
+        return MPPIController(AnalyticalModel(pt), pt, cfg, args.seed)
+    path = p6.best_path(args.plant, args.model)
+    ctrl = MPPIController(load_any(path), p, cfg, args.seed)       # LQR gain from the network
+    if args.table and args.model == "delan":
+        from cartpole import mppi_np, npdyn
+        ctrl.model = p6.TorchView(mppi_np.planning_model(npdyn.load_model(path), np.float64))
+    return ctrl
+
+
+def part_swingup(args):
+    from cartpole.closedloop import run_controller
     from cartpole.params import make_env
 
     p = get_params()
-    model = load_any(resolve_model(args))
     cfg = MPPIConfig.from_dict(load_config())
+    plant, pole_l = None, 1.0
+    if args.plant:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import p6_adapt as p6
+        plant = p6.PLANTS[args.plant]
+        pole_l = plant.get("pole_l", 1.0)
+    ctrl = build_controller(args, p, cfg)
+    what = f"{args.model}{' (lookup table)' if args.table and args.model == 'delan' else ''}"
+    where = f"plant {args.plant} {plant}" if plant else "standard plant"
 
     if args.viewer:
         from dm_control import viewer
-        env = make_env(args.seed)
-        ctrl = MPPIController(model, p, cfg, args.seed)
+        env = make_env(args.seed, plant=plant)
+        show_plant(env.physics, pole_l)
 
         def policy(time_step):
             if time_step.first():
@@ -160,7 +204,7 @@ def part_swingup(args):
             d = env.physics.data
             return np.array([ctrl(d.qpos.copy(), d.qvel.copy())])
 
-        print(f"viewer: MPPI with {args.model}, seed {args.seed} (close the window to stop)")
+        print(f"viewer: MPPI with {what}, {where}, seed {args.seed} (close the window to stop)")
         viewer.launch(env, policy=policy)
         return
 
@@ -170,12 +214,15 @@ def part_swingup(args):
         state = {"k": 0}
 
         def hook(physics, t, u):
+            if state["k"] == 0:
+                show_plant(physics, pole_l)
+                physics.forward()                         # recompute drawn positions; state unchanged
             if state["k"] % 4 == 0:                       # 25 fps
                 frames.append(physics.render(height=360, width=480, camera_id=0))
             state["k"] += 1
 
-    print(f"running MPPI with {args.model} on seed {args.seed} (10 s, expect about a minute) ...", flush=True)
-    res = run_swingup(model, cfg, args.seed, hook=hook)
+    print(f"running MPPI with {what}, {where}, seed {args.seed} (10 s of simulated time) ...", flush=True)
+    res = run_controller(ctrl, args.seed, hook=hook, plant=plant)
     sc = res["score"]
     print(json.dumps(sc, indent=2))
     print("SUCCESS" if sc["success"] else "FAILED",
@@ -202,6 +249,8 @@ def main():
     ap.add_argument("--save", default=None, help="rollout: write .gif/.mp4 instead of opening a window")
     ap.add_argument("--viewer", action="store_true", help="swingup: interactive dm_control viewer")
     ap.add_argument("--video", default=None, help="swingup: write an .mp4")
+    ap.add_argument("--plant", default=None, choices=["long2", "long3"], help="swingup: changed cart-pole (p6)")
+    ap.add_argument("--table", action="store_true", help="swingup, delan: plan with the lookup-table DeLaN")
     args = ap.parse_args()
     torch.set_num_threads(4)
     (part_rollout if args.part == "rollout" else part_swingup)(args)
