@@ -1,0 +1,28 @@
+random search: 1500 candidates, best held 54/60 cost 0.1286 (81s)
+refine pass 1: held 54/60 cost 0.1026 kp_th=13.3 ki_th=0.5 kd_th=3.15 kp_x=2.31 ki_x=0.0871 kd_x=1.85
+refine pass 2: held 54/60 cost 0.1003 kp_th=13.3 ki_th=0.35 kd_th=3.15 kp_x=2.31 ki_x=0.061 kd_x=1.85
+refine pass 3: held 54/60 cost 0.0994 kp_th=13.3 ki_th=0.245 kd_th=3.15 kp_x=2.31 ki_x=0.0427 kd_x=1.85
+refine pass 4: held 54/60 cost 0.0991 kp_th=13.3 ki_th=0.171 kd_th=3.15 kp_x=2.31 ki_x=0.0363 kd_x=1.85
+balance gains: {"kp_th": 13.33727644671556, "ki_th": 0.17149999999999996, "kd_th": 3.153639394393459, "kp_x": 2.3058852080505763, "ki_x": 0.036292070602828595, "kd_x": 1.8460800245231899}
+swing-up search: 601 candidates (95s); best 10/10 ttb 2.95s max|x| 1.36 {"k_E": 5.205965308212659, "E_ref": 1.1700983814864203, "k_cx": 3.908113208552263, "k_cv": 2.2794811761010396, "w_pump": 0.03346056678771585}
+seed  0: success True  ttb 2.9299999999999815 max|x| 1.36 rail False switches 1
+seed  1: success True  ttb 2.9399999999999813 max|x| 1.35 rail False switches 1
+seed  2: success True  ttb 2.9399999999999813 max|x| 1.35 rail False switches 1
+seed  3: success True  ttb 2.949999999999981 max|x| 1.35 rail False switches 1
+seed  4: success True  ttb 2.949999999999981 max|x| 1.35 rail False switches 1
+seed  5: success True  ttb 2.949999999999981 max|x| 1.35 rail False switches 1
+seed  6: success True  ttb 2.9399999999999813 max|x| 1.36 rail False switches 1
+seed  7: success True  ttb 2.949999999999981 max|x| 1.36 rail False switches 1
+seed  8: success True  ttb 2.9399999999999813 max|x| 1.37 rail False switches 1
+seed  9: success True  ttb 2.9699999999999807 max|x| 1.35 rail False switches 1
+seed 10: success True  ttb 2.959999999999981 max|x| 1.36 rail False switches 1
+seed 11: success True  ttb 2.9399999999999813 max|x| 1.34 rail False switches 1
+seed 12: success True  ttb 2.9399999999999813 max|x| 1.35 rail False switches 1
+seed 13: success True  ttb 2.949999999999981 max|x| 1.35 rail False switches 1
+seed 14: success True  ttb 2.949999999999981 max|x| 1.35 rail False switches 1
+seed 15: success True  ttb 2.9399999999999813 max|x| 1.36 rail False switches 1
+seed 16: success True  ttb 2.959999999999981 max|x| 1.36 rail False switches 1
+seed 17: success True  ttb 2.949999999999981 max|x| 1.36 rail False switches 1
+seed 18: success True  ttb 2.9399999999999813 max|x| 1.35 rail False switches 1
+seed 19: success True  ttb 2.949999999999981 max|x| 1.35 rail False switches 1
+PID baseline: 20/20 success, Wilson [0.84, 1.00], median ttb 2.949999999999981, rail hits 0; wrote results/p5_pid.json

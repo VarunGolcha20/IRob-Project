@@ -21,6 +21,7 @@ MODEL_COLORS = {
     "thin_rod": "#66a61e",
     "mlp": "#d95f02",
     "delan": "#7570b3",
+    "pid": "#e7298a",
 }
 MODEL_LABELS = {
     "mujoco": "MuJoCo (ground truth)",
@@ -28,6 +29,7 @@ MODEL_LABELS = {
     "thin_rod": "Analytical (thin rod)",
     "mlp": "MLP (black box)",
     "delan": "DeLaN",
+    "pid": "PID baseline (energy swing-up + PID)",
 }
 
 

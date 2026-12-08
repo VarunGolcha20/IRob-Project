@@ -1,0 +1,34 @@
+{
+  "long2/R_train": {
+    "n_episodes": 20,
+    "n_rows": 20000,
+    "n_rows_limit_free": 19146,
+    "max_abs_phi_from_hanging": 1.0386438953340513,
+    "max_abs_thd": 2.560419632181393,
+    "max_cos_theta": -0.5073893017963349
+  },
+  "long2/R_val": {
+    "n_episodes": 5,
+    "n_rows": 5000,
+    "n_rows_limit_free": 4737,
+    "max_abs_phi_from_hanging": 0.9759152301396012,
+    "max_abs_thd": 2.8870699351782885,
+    "max_cos_theta": -0.5604102809103141
+  },
+  "long3/R_train": {
+    "n_episodes": 20,
+    "n_rows": 20000,
+    "n_rows_limit_free": 19107,
+    "max_abs_phi_from_hanging": 1.103402672050168,
+    "max_abs_thd": 2.2088191130354042,
+    "max_cos_theta": -0.4505610149967913
+  },
+  "long3/R_val": {
+    "n_episodes": 5,
+    "n_rows": 5000,
+    "n_rows_limit_free": 4804,
+    "max_abs_phi_from_hanging": 0.9219085434811114,
+    "max_abs_thd": 2.2931761287258,
+    "max_cos_theta": -0.6043006139186076
+  }
+}

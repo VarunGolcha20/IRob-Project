@@ -1,0 +1,13 @@
+{
+  "plant": "long3",
+  "kind": "mlp",
+  "seed": 2,
+  "name": "mlp_A20_s2",
+  "best_val": 1.989258180401521e-06,
+  "best_step": 29500,
+  "stopped_step": 30000,
+  "n_train": 19107,
+  "n_val": 4804,
+  "time_s": 98.81664752960205,
+  "path": "/home/varungolcha/IRob-Project/weights/p6_long3/mlp_A20_s2.pt"
+}

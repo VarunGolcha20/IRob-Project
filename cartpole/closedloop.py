@@ -37,17 +37,28 @@ def score(res: dict, dt: float = 0.01) -> dict:
                 lqr_switches=int(res["n_switch"]))
 
 
-def run_swingup(model, cfg, seed: int, seconds: float = 10.0, hook=None) -> dict:
-    """One closed-loop episode. `hook(physics, t, u)` (optional) is called every step."""
+def run_swingup(model, cfg, seed: int, seconds: float = 10.0, hook=None, plant: dict | None = None) -> dict:
+    """One closed-loop MPPI episode. `hook(physics, t, u)` (optional) is called every step."""
     from .loading import get_params
     from .mppi import MPPIController
+
+    p = get_params()
+    return run_controller(MPPIController(model, p, cfg, seed), seed, seconds, hook, plant)
+
+
+def run_controller(ctrl, seed: int, seconds: float = 10.0, hook=None, plant: dict | None = None) -> dict:
+    """One closed-loop episode of any controller `u = ctrl(q, qd)` in dm_control cartpole/swingup.
+
+    The env seed sets the initial state. `ctrl` must expose `lqr_active` (logged as the
+    balance-mode flag) and `n_switch`. `plant` changes the simulated cart-pole (params.modify_plant).
+    """
+    from .loading import get_params
     from .params import make_env
 
     p = get_params()
-    env = make_env(seed)
+    env = make_env(seed, plant=plant)
     ts = env.reset()
     physics = env.physics
-    ctrl = MPPIController(model, p, cfg, seed)
     rows = dict(t=[], q=[], qd=[], u=[], limit=[], lqr=[], reward=[], wall_s=[])
     while not ts.last() and physics.data.time < seconds - 1e-9:
         q, qd = physics.data.qpos.copy(), physics.data.qvel.copy()

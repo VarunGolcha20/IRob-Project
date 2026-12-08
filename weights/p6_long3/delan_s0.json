@@ -1,0 +1,13 @@
+{
+  "plant": "long3",
+  "kind": "delan",
+  "seed": 0,
+  "name": "delan_A20_s0_inv1",
+  "best_val": 2.910890088969609e-07,
+  "best_step": 28500,
+  "stopped_step": 30000,
+  "n_train": 19107,
+  "n_val": 4804,
+  "time_s": 555.825865983963,
+  "path": "/home/varungolcha/IRob-Project/weights/p6_long3/delan_A20_s0_inv1.pt"
+}

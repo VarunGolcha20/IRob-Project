@@ -16,9 +16,34 @@ import mujoco  # noqa: E402
 from dm_control import suite  # noqa: E402
 
 
-def make_env(seed: int = 0, task: str = "swingup"):
-    """dm_control cartpole environment with a fixed seed."""
-    return suite.load("cartpole", task, task_kwargs={"random": seed})
+def make_env(seed: int = 0, task: str = "swingup", plant: dict | None = None):
+    """dm_control cartpole environment with a fixed seed.
+
+    `plant` (optional) changes the simulated cart-pole, see `modify_plant`; None is the
+    standard dm_control model used everywhere else in the project.
+    """
+    env = suite.load("cartpole", task, task_kwargs={"random": seed})
+    if plant:
+        modify_plant(env.physics, **plant)
+    return env
+
+
+def modify_plant(physics, pole_l: float = 1.0, pole_m: float = 1.0, cart_m: float = 1.0,
+                 gear: float = 1.0) -> None:
+    """Scale the simulated cart-pole in place (Phase 6, changed-plant experiment).
+
+    pole_l scales the hinge -> pole-COM distance and the pole's inertia about its COM by
+    pole_l^2 (a uniformly longer rod); pole_m scales pole mass and inertia; cart_m the cart
+    mass; gear the motor. Dynamics only: the drawn pole geom is unchanged, so it cannot hit
+    the floor. load_params(physics) then reads the changed parameters.
+    """
+    m = physics.model
+    pole, cart = m.name2id("pole_1", "body"), m.name2id("cart", "body")
+    m.body_mass[pole] *= pole_m
+    m.body_inertia[pole] *= pole_m * pole_l ** 2
+    m.body_ipos[pole] *= pole_l
+    m.body_mass[cart] *= cart_m
+    m.actuator_gear[m.name2id("slide", "actuator"), 0] *= gear
 
 
 @dataclass(frozen=True)

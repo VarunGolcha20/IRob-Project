@@ -20,6 +20,8 @@ If ROS is sourced in the shell, run commands with `env -u PYTHONPATH ...`. Other
 |---|---|---|
 | 1. Analytical model vs MuJoCo | `python scripts/p1_validate.py` | `results/p1_validation.json`, `figures/p1_residuals.*`, `figures/p1_rk4_vs_mujoco.*` |
 | 2. Datasets (R, E, S, U pools) | `python scripts/p2_collect.py` | `data/*.npz`, `results/p2_dataset.json`, `figures/p2_coverage.*` |
+| 5b. PID baseline (model-free swing-up + PID balance) | `python scripts/p5_pid.py` | `results/p5_pid*.json/.csv`, `results/p5_runs/pid_seed*.npz` |
+| 6. Changed cart-pole: frozen PID vs re-learned models | `python scripts/p6_adapt.py --stage check\|collect\|train\|eval\|report` | `data/p6_*/`, `weights/p6_*/`, `results/p6_*.json`, `figures/p6_adapt.*`; see [docs/PART6_PID_AND_CHANGED_PLANT.md](docs/PART6_PID_AND_CHANGED_PLANT.md) |
 | known issues / risks | see [docs/ISSUES.md](docs/ISSUES.md) | — |
 | tests | `pytest -q tests/` | — |
 

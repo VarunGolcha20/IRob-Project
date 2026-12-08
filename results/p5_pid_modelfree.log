@@ -1,0 +1,4 @@
+swing-up search: 601 candidates (99s); best 10/10 ttb 1.56s max|x| 1.31 {"k_E": 6.930661268692543, "d_ref": 0.0905519306125749, "k_cx": 0.031630973866902265, "k_cv": 2.1422798634797897, "w_pump": 0.02660910576103163}
+seed 18: success True  ttb 1.5600000000000012 max|x| 1.30 rail False switches 1
+seed 19: success True  ttb 1.5500000000000012 max|x| 1.31 rail False switches 1
+PID baseline: 20/20 success, Wilson [0.84, 1.00], median ttb 1.5600000000000012, rail hits 0; wrote results/p5_pid.json

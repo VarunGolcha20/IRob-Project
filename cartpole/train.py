@@ -60,7 +60,7 @@ def train_one(cfg: dict, out_dir: Path = WEIGHT_DIR, verbose: bool = False) -> d
     cfg = {**DEFAULTS, **cfg}
     torch.set_num_threads(cfg["threads"])
     torch.manual_seed(cfg["seed"])
-    data = build(cfg["regime"], cfg["N"], cfg["seed"])
+    data = build(cfg["regime"], cfg["N"], cfg["seed"], data_dir=cfg.get("data_dir"))
     tr, va, stats = data["train"], data["val"], data["stats"]
     model = make_model(cfg["kind"], stats)
     opt = torch.optim.Adam(model.parameters(), lr=cfg["lr"])

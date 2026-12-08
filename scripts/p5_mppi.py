@@ -103,6 +103,8 @@ def collect(names=None):
 
 
 def style(name):
+    if name == "pid":
+        return dict(color=MODEL_COLORS["pid"], ls=":")
     if name in ("analytical", "thin_rod"):
         return dict(color=MODEL_COLORS[name], ls="-" if name == "analytical" else "-.")
     kind, regime = name.split("_")[0], name.split("_")[1][0]
@@ -114,6 +116,8 @@ def label(name):
         return "Analytical"
     if name == "thin_rod":
         return "Analytical (thin rod)"
+    if name == "pid":
+        return "PID baseline"
     parts = name.split("_")
     kind = "MLP" if parts[0] == "mlp" else "DeLaN"
     return f"{kind} {parts[1]}" + (f" (s{parts[2][1:]})" if len(parts) > 2 and parts[2].startswith("s") else "")
@@ -140,7 +144,7 @@ def summarise(runs):
 
 
 def order_names(names):
-    pref = ["analytical", "thin_rod"]
+    pref = ["pid", "analytical", "thin_rod"]
     rest = sorted(n for n in names if n not in pref)
     return [n for n in pref if n in names] + rest
 
